@@ -29,7 +29,10 @@ from common.geo import (
 from .provider import ForecastSeries, OpenMeteoProvider, grid_key
 
 CORRIDOR_HOURS = 48
-CORRIDOR_LATERAL_OFFSETS_MILES = (-18.0, 0.0, 18.0)
+# Five lanes rather than three: the same sample budget spread over narrower
+# lateral steps, so the rendered field reads as a continuous corridor instead
+# of showing the individual sampling lanes as stripes.
+CORRIDOR_LATERAL_OFFSETS_MILES = (-20.0, -10.0, 0.0, 10.0, 20.0)
 
 
 @dataclass(frozen=True)

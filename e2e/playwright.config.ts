@@ -53,6 +53,10 @@ export default defineConfig({
   projects: [
     {
       name: "e2e",
+      // Serial for the same reason as the other projects: every test drives a
+      // real WebGL map through software rasterisation, and running them
+      // concurrently produces timeout flakes that say nothing about the app.
+      fullyParallel: false,
       testMatch: /.*\.spec\.ts/,
       testIgnore: [
         /live\.spec\.ts/,
