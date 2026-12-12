@@ -1,9 +1,20 @@
 import {
   AttributionControl,
+  config as maplibreConfig,
   Map as MapLibreMap,
   ScaleControl,
 } from "maplibre-gl";
+// `?url` makes Vite emit the worker as its own hashed asset and hand back the
+// served URL, in both development and production builds.
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
+
+// MapLibre derives its worker URL from the module's own location. Once Rollup
+// bundles the package into a single chunk that path no longer exists, so the
+// worker 404s, tiles and GeoJSON are never parsed, and the map renders empty
+// while the rest of the page looks healthy. Pointing the config at the emitted
+// asset is what keeps the production map from going blank.
+maplibreConfig.WORKER_URL = maplibreWorkerUrl;
 
 export const MAP_STYLE_URL =
   import.meta.env.VITE_MAP_STYLE_URL ??
