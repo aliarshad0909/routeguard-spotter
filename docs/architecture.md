@@ -267,33 +267,102 @@ defined. Django's local-memory cache backs geocoding and forecast reuse. This
 keeps the deployment surface small; a shared cache (Redis) would be the natural
 first addition if the app ran on more than one process.
 
-## Preparing for 3D (Phase 2)
+## 3D trip simulation
 
-Phase 1 is complete in 2D and introduces no 3D dependencies, placeholder
-vehicles or empty panels. The validated truck asset is **staged but inactive**:
-`frontend/public/assets/models/truck/` holds the GLB, its baked shadow texture
-and its manifest, referenced by no code and absent from every JS chunk. The
-Sculta source and renders are kept outside the served folder, in
-`assets-src/truck/`.
+The optional simulation drives the supplied rig along the selected route. It is
+**opt-in**: the 2D map is the default and fetches nothing 3D until the user
+asks.
 
-Measured from the GLB itself rather than taken from its README: 34,478 rendered
-triangles across 124 draw calls, 25 materials, no textures, no animations and
-no skins. The wheels are 67% of that triangle count, and the 4,746-triangle
-geometry shadow is replaceable by the supplied 2800x600 PNG on a single plane.
+### One WebGL context
 
-The architecture is otherwise ready:
+The truck is a **MapLibre custom layer**, rendering three.js into the map's own
+context rather than stacking a second canvas. One context, one depth buffer,
+one render loop. MapLibre supplies the view-projection matrix each frame and
+the model is placed in Mercator space from it.
 
-* Route geometry, cumulative distance, per-checkpoint elapsed seconds and
-  absolute timestamps are all part of the route contract.
+### Lazy by construction
+
+`three`, `GLTFLoader` and `BufferGeometryUtils` are dynamic imports, so they
+land in separate chunks fetched only on first activation. `TRUCK_LAYER_ID`
+lives in its own tiny module precisely so the host component can reference it
+without statically importing the loader, which would defeat the split. An E2E
+test asserts that no three.js request occurs before simulation is opened.
+
+### Optimised at load, not in the file
+
+The shipped GLB is never modified, so the optimisation is reproducible rather
+than baked into a derived binary:
+
+* the `shadow` group is dropped in favour of the baked PNG plane — 4,746
+  triangles and 26 blended draw calls, and the geometry version renders as
+  visible concentric steps;
+* static meshes are merged by material, with wheels excluded so they can still
+  rotate independently.
+
+Measured in the running app: **34,478 → 29,734 triangles, 124 → 36 draw
+calls.**
+
+### Scale is derived, not tuned
+
+The rig is modelled at true scale (23.2 m), which at the follow zoom is a few
+pixels. Fixed per-zoom scale stops were tried first; they were 4–5x too small
+in practice and drifted whenever the camera moved. Exaggeration is now computed
+from ground resolution for a constant on-screen length, clamped so the truck is
+never smaller than life and never stretches across states.
+
+### Camera
+
+Entry eases into a 55-degree chase view; following uses `jumpTo` per frame,
+because starting a new eased transition every frame fights the previous one.
+Smoothing lives in the bearing interpolation, which takes the **shortest**
+angular path — without that, following a route north through 359 to 1 degrees
+unwinds the camera 358 degrees backwards. The pre-simulation camera is captured
+on entry and restored on exit.
+
+### Lifetime
+
+The layer is built once and kept across activations; exiting hides it and
+unmounting disposes geometries, materials and textures. Re-entering therefore
+cannot re-parse the GLB or stack a second model — asserted by a test that
+counts GLB downloads across three activate/exit cycles.
+
+`renderer.autoClear` is false and `onRemove` does not dispose the renderer,
+because it shares MapLibre's canvas and context; tearing it down there would
+take the basemap with it.
+
+### Degradation
+
+A missing WebGL context or a failed model download falls back to the 2D map
+with an explanation rather than a broken map. The reduced-motion preference
+steps the journey on a timer instead of animating per frame.
+
+### Foundations this reused
+
 * `frontend/src/utils/routePosition.ts` resolves a `RoutePosition`
   (longitude, latitude, bearing, distance, elapsed seconds) from either a
-  distance or an elapsed time, and the two are inverses of each other. A future
-  vehicle can be driven along the route by calling `positionAtElapsedSeconds`
-  per frame, with no change to the routing engine.
-* Cumulative distances are cached per route object, so per-frame lookups are
-  a binary search rather than a re-measure.
+  distance or an elapsed time, and the two are inverses. The simulation calls
+  `positionAtElapsedSeconds` per frame with no change to the routing layer.
+* Cumulative distances are cached per route in a `WeakMap`, so a per-frame
+  lookup is a binary search rather than a re-measure.
 * The map is created with `pitchWithRotate` and `dragRotate` disabled rather
-  than unavailable; enabling a 3D camera is a configuration change.
+  than unavailable, so enabling the 3D camera was a configuration change.
+
+## Serving the map worker
+
+MapLibre derives its web-worker URL from the module's own location. Once Rollup
+merges the package into a single chunk that path no longer exists, Vite never
+emits the worker as a separate asset, and the request 404s. Without the worker,
+vector tiles and GeoJSON are never parsed — the page looks healthy and the map
+renders completely empty.
+
+The worker is therefore imported with Vite's `?url`, which emits it as a hashed
+asset, and the result is assigned to `config.WORKER_URL` in
+`features/map/useMapInstance.ts`.
+
+This failed **only in the built application**. The development server serves
+maplibre unbundled because of `optimizeDeps.exclude`, so the worker path stayed
+valid there and every local check passed while production was broken. It was
+found by driving the deployed site and reading the network log.
 
 ## Known limitations
 
@@ -319,4 +388,12 @@ The architecture is otherwise ready:
   not have.
 * **In-process cache.** Running multiple backend workers means each keeps its
   own forecast cache.
-* **Not deployed.** Hosting is explicitly out of scope for Phase 1.
+* **Deployed on Vercel**, frontend and backend as separate projects from
+  `main`. Because they sit on different domains, `VITE_API_BASE_URL` must be
+  the absolute backend URL; a relative `/api/v1` resolves against the frontend
+  and 404s.
+* **Docker Compose is configuration-verified, not runtime-verified.** The
+  daemon was unavailable during final verification.
+* **The OpenFreeMap basemap style requests a font stack that 404s.** MapLibre
+  falls back to locally rendered glyphs and labels display correctly; this is
+  upstream style noise, not an application fault.
