@@ -17,8 +17,12 @@ import { RiskLegend } from "./RiskLegend";
 import {
   CHECKPOINT_HIT_LAYER,
   CHECKPOINT_LAYER,
+  CONDITION_LAYER,
+  CONDITIONS_SOURCE,
+  conditionsToGeoJson,
   ENDPOINT_LABEL_LAYER,
   ENDPOINT_LAYER,
+  ENDPOINT_PIN_LAYER,
   ROUTE_CASING_LAYER,
   ROUTE_LINE_LAYER,
   ROUTES_SOURCE,
@@ -31,6 +35,7 @@ import {
   setLayerVisibility,
   updateSource,
 } from "./layers";
+import { ICON_DESTINATION, ICON_ORIGIN, loadMapIcons } from "./icons";
 import { US_BOUNDS, useMapInstance } from "./useMapInstance";
 
 /**
@@ -105,16 +110,28 @@ export function MapView({
   // meaning every unrelated state change would push GeoJSON into the map again.
   const routes = useMemo(() => plan?.routes ?? [], [plan]);
 
+  // `null` until icon registration has been attempted; then the names that
+  // failed, so each layer can decide whether to use its fallback.
+  const [failedIcons, setFailedIcons] = useState<string[] | null>(null);
+
   // --- Layer installation -------------------------------------------------
   useEffect(() => {
     if (!map || !ready) return;
     installLayers(map);
+
+    // Icons rasterise asynchronously. `cancelled` stops a late resolution from
+    // setting state against an unmounted map.
+    let cancelled = false;
+    void loadMapIcons(map).then((failures) => {
+      if (!cancelled) setFailedIcons(failures);
+    });
 
     const overlay = new MapboxOverlay({ interleaved: false, layers: [] });
     map.addControl(overlay);
     overlayRef.current = overlay;
 
     return () => {
+      cancelled = true;
       overlayRef.current?.finalize();
       overlayRef.current = null;
     };
@@ -136,6 +153,11 @@ export function MapView({
         ? endpointsToGeoJson(plan)
         : { type: "FeatureCollection", features: [] },
     );
+    updateSource(
+      map,
+      CONDITIONS_SOURCE,
+      conditionsToGeoJson(routes, selectedRouteId),
+    );
   }, [map, ready, routes, selectedRouteId, plan]);
 
   // --- Layer visibility ---------------------------------------------------
@@ -151,8 +173,19 @@ export function MapView({
       [CHECKPOINT_LAYER, CHECKPOINT_HIT_LAYER],
       layers.checkpoints,
     );
-    setLayerVisibility(map, [ENDPOINT_LAYER, ENDPOINT_LABEL_LAYER], true);
-  }, [map, ready, layers.routes, layers.checkpoints]);
+    // Condition badges annotate checkpoints, so they follow that toggle.
+    setLayerVisibility(map, [CONDITION_LAYER], layers.checkpoints);
+    setLayerVisibility(map, [ENDPOINT_LABEL_LAYER], true);
+
+    // Endpoints render as SVG pins once the icons are registered, and fall
+    // back to plain circles if either pin failed to rasterise.
+    const pinsAvailable =
+      failedIcons !== null &&
+      !failedIcons.includes(ICON_ORIGIN) &&
+      !failedIcons.includes(ICON_DESTINATION);
+    setLayerVisibility(map, [ENDPOINT_PIN_LAYER], pinsAvailable);
+    setLayerVisibility(map, [ENDPOINT_LAYER], !pinsAvailable);
+  }, [map, ready, layers.routes, layers.checkpoints, failedIcons]);
 
   // --- Heatmap ------------------------------------------------------------
   const heatmapPoints = useMemo(
