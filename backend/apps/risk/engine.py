@@ -54,6 +54,14 @@ SNOW_IN_HR_BANDS: tuple[tuple[float, RiskLevel], ...] = (
 )
 SNOW_NO_TRAVEL_ABOVE = 3.0  # strictly greater than
 
+# Unit conversion makes exact threshold values land a hair off: 6.35 mm/hr is
+# exactly 0.25 in/hr, but 6.35 / 25.4 evaluates to 0.24999999999999997 in IEEE
+# 754 double precision. Without a tolerance that reading would be classified
+# Moderate instead of High. The tolerance is ~1e-9, many orders of magnitude
+# below forecast precision, so it only ever absorbs floating-point noise - it
+# never moves a genuine measurement across a band.
+BOUNDARY_EPSILON = 1e-9
+
 # --- Load rules -------------------------------------------------------------
 WIND_NO_TRAVEL_ANY_LOAD_MPH = 55.0
 WIND_HEAVY_NO_TRAVEL_MIN_MPH = 45.0
@@ -111,7 +119,7 @@ class RiskAssessment:
 
 def _band_lookup(value: float, bands: Sequence[tuple[float, RiskLevel]]) -> RiskLevel:
     for lower_bound, level in bands:
-        if value >= lower_bound:
+        if value >= lower_bound - BOUNDARY_EPSILON:
             return level
     return RiskLevel.LOW
 
@@ -128,7 +136,7 @@ def classify_rain_risk(rain_in_hr: Optional[float]) -> Optional[RiskLevel]:
     if rain_in_hr is None:
         return None
     value = float(rain_in_hr)
-    if value > RAIN_NO_TRAVEL_ABOVE:
+    if value > RAIN_NO_TRAVEL_ABOVE + BOUNDARY_EPSILON:
         return RiskLevel.NO_TRAVEL
     return _band_lookup(value, RAIN_IN_HR_BANDS)
 
@@ -138,7 +146,7 @@ def classify_snow_risk(snow_in_hr: Optional[float]) -> Optional[RiskLevel]:
     if snow_in_hr is None:
         return None
     value = float(snow_in_hr)
-    if value > SNOW_NO_TRAVEL_ABOVE:
+    if value > SNOW_NO_TRAVEL_ABOVE + BOUNDARY_EPSILON:
         return RiskLevel.NO_TRAVEL
     return _band_lookup(value, SNOW_IN_HR_BANDS)
 
