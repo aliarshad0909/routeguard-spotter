@@ -1,0 +1,17 @@
+{
+  "_purpose": "Development and test geocoding fixture. Used only when ROUTING_PROVIDER=fixture. Never presented as live geocoding.",
+  "places": [
+    { "label": "Chicago, IL, United States", "longitude": -87.6298, "latitude": 41.8781, "kind": "Geography", "aliases": ["chicago", "chi", "illinois"] },
+    { "label": "Indianapolis, IN, United States", "longitude": -86.1581, "latitude": 39.7684, "kind": "Geography", "aliases": ["indianapolis", "indy", "indiana"] },
+    { "label": "Dallas, TX, United States", "longitude": -96.797, "latitude": 32.7767, "kind": "Geography", "aliases": ["dallas", "texas", "dfw"] },
+    { "label": "Houston, TX, United States", "longitude": -95.3698, "latitude": 29.7604, "kind": "Geography", "aliases": ["houston", "texas"] },
+    { "label": "New York, NY, United States", "longitude": -74.006, "latitude": 40.7128, "kind": "Geography", "aliases": ["new york", "nyc", "manhattan"] },
+    { "label": "Washington, DC, United States", "longitude": -77.0369, "latitude": 38.9072, "kind": "Geography", "aliases": ["washington", "dc", "district of columbia"] },
+    { "label": "Fort Wayne, IN, United States", "longitude": -85.1394, "latitude": 41.0793, "kind": "Geography", "aliases": ["fort wayne"] },
+    { "label": "Champaign, IL, United States", "longitude": -88.2434, "latitude": 40.1164, "kind": "Geography", "aliases": ["champaign"] },
+    { "label": "Austin, TX, United States", "longitude": -97.7431, "latitude": 30.2672, "kind": "Geography", "aliases": ["austin"] },
+    { "label": "Lufkin, TX, United States", "longitude": -94.7291, "latitude": 31.3382, "kind": "Geography", "aliases": ["lufkin"] },
+    { "label": "Harrisburg, PA, United States", "longitude": -76.8867, "latitude": 40.2732, "kind": "Geography", "aliases": ["harrisburg"] },
+    { "label": "Lancaster, PA, United States", "longitude": -76.3055, "latitude": 40.0379, "kind": "Geography", "aliases": ["lancaster"] }
+  ]
+}
