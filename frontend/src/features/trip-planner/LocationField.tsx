@@ -68,6 +68,18 @@ export function LocationField({
   const results: GeocodeCandidate[] = data?.results ?? [];
   const showList = open && (results.length > 0 || isFetching || !!queryError);
 
+  /**
+   * The highlighted option, clamped to what is actually rendered.
+   *
+   * The list opens on the loading state, before any result exists, so a key
+   * press can set an index that no option has yet. Clamping here - rather than
+   * storing a pre-validated index - lets an arrow press made while results are
+   * still in flight take effect the moment they arrive, while guaranteeing
+   * `aria-activedescendant` never points at an element that is not in the DOM.
+   */
+  const effectiveIndex =
+    results.length === 0 ? -1 : Math.min(activeIndex, results.length - 1);
+
   function commit(candidate: GeocodeCandidate) {
     onChange({
       label: candidate.label,
@@ -90,14 +102,19 @@ export function LocationField({
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((index) => Math.min(index + 1, results.length - 1));
+      // With no results yet the list is showing its loading state. Moving to 0
+      // records the intent, so the first suggestion is highlighted as soon as
+      // it arrives instead of the key press being silently discarded.
+      setActiveIndex((index) =>
+        results.length === 0 ? 0 : Math.min(index + 1, results.length - 1),
+      );
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveIndex((index) => Math.max(index - 1, 0));
     } else if (event.key === "Enter") {
-      if (open && activeIndex >= 0 && results[activeIndex]) {
+      if (open && effectiveIndex >= 0 && results[effectiveIndex]) {
         event.preventDefault();
-        commit(results[activeIndex]);
+        commit(results[effectiveIndex]);
       }
     } else if (event.key === "Escape") {
       setOpen(false);
@@ -128,7 +145,9 @@ export function LocationField({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={
-            activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+            effectiveIndex >= 0
+              ? `${listId}-option-${effectiveIndex}`
+              : undefined
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
@@ -199,7 +218,7 @@ export function LocationField({
               key={`${candidate.label}-${candidate.longitude}-${candidate.latitude}`}
               id={`${listId}-option-${index}`}
               role="option"
-              aria-selected={index === activeIndex}
+              aria-selected={index === effectiveIndex}
               onMouseDown={(event) => {
                 event.preventDefault();
                 commit(candidate);
@@ -207,7 +226,7 @@ export function LocationField({
               onMouseEnter={() => setActiveIndex(index)}
               className={cn(
                 "flex cursor-pointer items-start gap-2 px-3 py-2 text-sm",
-                index === activeIndex
+                index === effectiveIndex
                   ? "bg-brand-soft text-brand"
                   : "text-navy hover:bg-slate-50",
               )}
