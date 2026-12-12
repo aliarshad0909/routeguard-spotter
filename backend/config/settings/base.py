@@ -144,6 +144,13 @@ ROUTEGUARD = {
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        # Attached to the handler so it covers every logger, including
+        # third-party clients that log request URLs containing an API key.
+        "redact_credentials": {
+            "()": "common.logging.RedactCredentialsFilter",
+        }
+    },
     "formatters": {
         "structured": {
             "format": (
@@ -156,14 +163,36 @@ LOGGING = {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "structured",
+            "filters": ["redact_credentials"],
         }
     },
     "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", "INFO")},
     "loggers": {
         "routeguard": {
             "handlers": ["console"],
+            "filters": ["redact_credentials"],
             "level": env_str("LOG_LEVEL", "INFO"),
             "propagate": False,
-        }
+        },
+        # httpx logs the full request URL at INFO, and TomTom authenticates via
+        # a `key` query parameter. The redaction filter above scrubs it, but
+        # there is no diagnostic value in a line per upstream call, so the
+        # default level is raised as well. Set LOG_LEVEL_HTTPX=INFO to debug.
+        # The filter is also attached here, not only on the handler. Logger
+        # filters run in Logger.handle() before callHandlers(), so the record
+        # is scrubbed for *every* handler, including ones this config does not
+        # own (pytest's capture handler, gunicorn's, a log shipper's).
+        "httpx": {
+            "handlers": ["console"],
+            "filters": ["redact_credentials"],
+            "level": env_str("LOG_LEVEL_HTTPX", "WARNING"),
+            "propagate": False,
+        },
+        "httpcore": {
+            "handlers": ["console"],
+            "filters": ["redact_credentials"],
+            "level": env_str("LOG_LEVEL_HTTPX", "WARNING"),
+            "propagate": False,
+        },
     },
 }
