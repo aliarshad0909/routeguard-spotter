@@ -1,0 +1,113 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   RouteGuard design tokens.
+
+   One source of truth for the colour system. Risk and route colours are
+   exported as CSS variables so the map layers (which build colours in
+   JavaScript) and the DOM share exactly the same palette.
+   --------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  --color-brand: #008f88;
+  --color-brand-hover: #007a74;
+  --color-brand-soft: #e6f4f3;
+
+  --color-navy: #101828;
+  --color-muted: #667085;
+  --color-canvas: #f8fafc;
+  --color-card: #ffffff;
+  --color-line: #e2e8f0;
+
+  --color-route-1: #008f88;
+  --color-route-2: #4055e8;
+  --color-route-3: #9333ea;
+
+  --color-risk-low: #16a34a;
+  --color-risk-moderate: #eab308;
+  --color-risk-high: #f97316;
+  --color-risk-severe: #dc2626;
+  --color-risk-no-travel: #7f1d1d;
+  --color-risk-unknown: #94a3b8;
+
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-navy font-sans antialiased;
+    margin: 0;
+    /* The shell owns scrolling; the page itself never scrolls horizontally. */
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  /* Numeric columns line up when figures change. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .rg-card {
+    @apply bg-card border border-line rounded-[var(--radius-card)];
+  }
+
+  .rg-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .rg-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .rg-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+  }
+
+  .rg-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* MapLibre overrides: keep the vendor controls on-brand and unobtrusive. */
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.maplibregl-popup-content {
+  padding: 0;
+  border-radius: 0.75rem;
+  box-shadow:
+    0 8px 24px -8px rgb(16 24 40 / 0.18),
+    0 0 0 1px rgb(226 232 240 / 1);
+  overflow: hidden;
+}
+
+.maplibregl-popup-close-button {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
