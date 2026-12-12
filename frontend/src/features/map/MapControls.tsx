@@ -1,4 +1,4 @@
-import { Layers, Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
+import { Box, Layers, Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,12 +21,18 @@ export function MapControls({
   onFitRoutes,
   onResetView,
   canFit,
+  canSimulate,
+  simulating,
+  onToggleSimulation,
 }: {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitRoutes: () => void;
   onResetView: () => void;
   canFit: boolean;
+  canSimulate: boolean;
+  simulating: boolean;
+  onToggleSimulation: () => void;
 }) {
   const { layers, toggleLayer } = useTrip();
   const isCompact = useIsCompact();
@@ -85,6 +91,25 @@ export function MapControls({
           </Button>
         </Tooltip>
       </div>
+
+      <Tooltip
+        content={simulating ? "Exit trip simulation" : "Preview this trip in 3D"}
+        side="left"
+      >
+        <Button
+          variant={simulating ? "primary" : "secondary"}
+          size="icon"
+          onClick={onToggleSimulation}
+          disabled={!canSimulate}
+          aria-pressed={simulating}
+          aria-label={
+            simulating ? "Exit trip simulation" : "Start trip simulation"
+          }
+          className="pointer-events-auto"
+        >
+          <Box />
+        </Button>
+      </Tooltip>
 
       {isCompact ? (
         <Button

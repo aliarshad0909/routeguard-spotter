@@ -36,6 +36,7 @@ import {
   updateSource,
 } from "./layers";
 import { ICON_DESTINATION, ICON_ORIGIN, loadMapIcons } from "./icons";
+import { TripSimulation } from "@/features/simulation/TripSimulation";
 import { US_BOUNDS, useMapInstance } from "./useMapInstance";
 
 /**
@@ -113,6 +114,21 @@ export function MapView({
   // `null` until icon registration has been attempted; then the names that
   // failed, so each layer can decide whether to use its fallback.
   const [failedIcons, setFailedIcons] = useState<string[] | null>(null);
+
+  // The 3D preview is strictly opt-in: the 2D map is the default experience
+  // and nothing in the three.js chunk is fetched until this turns true.
+  const [simulating, setSimulating] = useState(false);
+
+  const selectedRoute = useMemo(
+    () => routes.find((route) => route.id === selectedRouteId) ?? null,
+    [routes, selectedRouteId],
+  );
+
+  // A plan change (or losing the plan entirely) must not leave the
+  // simulation running against a route that no longer exists.
+  useEffect(() => {
+    if (!selectedRoute) setSimulating(false);
+  }, [selectedRoute]);
 
   // --- Layer installation -------------------------------------------------
   useEffect(() => {
@@ -382,6 +398,17 @@ export function MapView({
         onFitRoutes={fitRoutes}
         onResetView={resetView}
         canFit={routes.length > 0}
+        canSimulate={Boolean(selectedRoute)}
+        simulating={simulating}
+        onToggleSimulation={() => setSimulating((previous) => !previous)}
+      />
+
+      <TripSimulation
+        map={map}
+        mapReady={ready}
+        route={selectedRoute}
+        active={simulating}
+        onExit={() => setSimulating(false)}
       />
 
       {popupNode && selectedCheckpointData && popupRoute

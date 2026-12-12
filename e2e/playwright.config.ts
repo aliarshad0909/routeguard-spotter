@@ -62,6 +62,7 @@ export default defineConfig({
         /live\.spec\.ts/,
         /responsive\.spec\.ts/,
         /screenshots\.spec\.ts/,
+        /simulation\.spec\.ts/,
       ],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
@@ -78,6 +79,16 @@ export default defineConfig({
       testMatch: /screenshots\.spec\.ts/,
       fullyParallel: false,
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "simulation",
+      testMatch: /simulation\.spec\.ts/,
+      // Each test loads a real GLB through three.js and renders it with the
+      // software rasteriser; running them concurrently only starves it.
+      fullyParallel: false,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+      // Parsing and merging the model under SwiftShader is slow.
+      timeout: 180_000,
     },
     {
       name: "live",
