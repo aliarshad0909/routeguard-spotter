@@ -12,6 +12,14 @@ function load<T>(name: string): T {
 }
 
 export const TRIP_PLAN = load<any>("trip-plan.json");
+/**
+ * The same recorded trip with adverse weather substituted.
+ *
+ * Risk levels, labels and summaries in this file were produced by the real
+ * risk engine, not written by hand, so it exercises the weather and warning
+ * indicators without being able to contradict the implementation.
+ */
+export const TRIP_PLAN_ADVERSE = load<any>("trip-plan-adverse.json");
 export const CORRIDOR = load<any>("corridor.json");
 const GEOCODE_CHICAGO = load<any>("geocode-chicago.json");
 const GEOCODE_INDIANAPOLIS = load<any>("geocode-indianapolis.json");
