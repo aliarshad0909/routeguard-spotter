@@ -34,4 +34,7 @@ blob-report/
 Thumbs.db
 
 # Artifacts
-screenshots/
+# Ad-hoc visual-QA captures at the repo root are throwaway.
+/screenshots/
+# ...but the documentation screenshots the README embeds are tracked.
+!docs/screenshots/
