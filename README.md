@@ -9,6 +9,17 @@ Developer: **Ali Arshad**.
 
 ---
 
+[Open RouteGuard](https://routeguard-spotter.vercel.app/) · [Check API health](https://routeguard-spotter-api.vercel.app/api/v1/health/)
+
+## Try a trip
+
+1. Choose **Chicago, IL** and **Indianapolis, IN** from the suggestions.
+2. Pick a future departure in the displayed time zone, enter **42,000 lb**, and select **25 miles**.
+3. Click **Compare routes**. Read the recommendation, then select another card and inspect a checkpoint for its ETA and forecast.
+4. Play the forecast or drag the slider to **+48 h**. Reset it to the departure hour. The preview changes the weather layer while the route scores stay tied to checkpoint arrival times.
+
+Travel times, available alternatives and weather vary. This assessment demo illustrates the supplied risk rules. It does not establish that a road is safe to travel.
+
 ## Contents
 
 - [What it does](#what-it-does)
@@ -404,17 +415,17 @@ once, so changing timestep is a single array index: no fetch, no layer rebuild.
 ## Testing
 
 ```bash
-# Backend — 179 tests
-cd backend && pytest
-pytest -m live                     # opt-in: hits real providers
+# Backend — run from the repository root
+cd backend && python -m pytest
+python -m pytest -m live                     # opt-in: hits real providers
 
-# Frontend — 79 tests
+# Frontend — start in a new terminal at the repository root
 cd frontend && npm run test:run
 npm run typecheck
 npm run lint
 npm run build
 
-# End-to-end — 28 tests
+# End-to-end — start at the repository root
 cd e2e && npx playwright test --project=e2e --project=responsive
 npx playwright test --project=live          # needs a running backend
 npx playwright test --project=screenshots   # visual QA captures
@@ -432,7 +443,16 @@ default run and from CI.
 
 CI (`.github/workflows/ci.yml`) runs backend lint and tests, frontend lint,
 TypeScript, unit tests and production build, then the fixture-backed E2E suites.
-**No deployment is configured.**
+## Production deployment
+
+Two Vercel projects follow `main` in the same repository.
+
+| Project | Root | Production configuration |
+| --- | --- | --- |
+| routeguard-spotter | `frontend` (Vite) | `VITE_API_BASE_URL=https://routeguard-spotter-api.vercel.app/api/v1` |
+| routeguard-spotter-api | `backend` (Django) | `DJANGO_SETTINGS_MODULE=config.settings.prod`, `DJANGO_ALLOWED_HOSTS=routeguard-spotter-api.vercel.app`, `CORS_ALLOWED_ORIGINS=https://routeguard-spotter.vercel.app` |
+
+Set `TOMTOM_API_KEY` and a unique `DJANGO_SECRET_KEY` as backend secrets only. Keep `ROUTING_PROVIDER=tomtom` for live routing. After a change, redeploy the affected project and verify the example trip above. The health endpoint confirms configuration, while a real trip checks provider access.
 
 ---
 
@@ -481,7 +501,6 @@ TypeScript, unit tests and production build, then the fixture-backed E2E suites.
   nothing has been started through it. The compose stack is therefore
   configuration-verified, not runtime-verified; both services have been run
   directly without Docker.
-- **Not deployed.** Hosting is out of scope for Phase 1.
 
 ---
 
