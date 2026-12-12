@@ -8,9 +8,9 @@ operations.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Sequence
+from datetime import UTC, datetime, timedelta
 
 from apps.risk.engine import RiskAssessment, WeatherSample, calculate_checkpoint_risk
 from apps.risk.levels import RiskLevel
@@ -87,7 +87,7 @@ class TripPlan:
     recommendation: Recommendation
     routing_provider: str
     routing_is_live: bool
-    weather_retrieved_at: Optional[datetime]
+    weather_retrieved_at: datetime | None
     warnings: list[str] = field(default_factory=list)
 
 
@@ -102,7 +102,7 @@ def plan_trip(
     interval_miles: int,
     max_alternatives: int = 2,
     max_checkpoints: int = 160,
-    tare_weight_lb: Optional[float] = None,
+    tare_weight_lb: float | None = None,
 ) -> TripPlan:
     """Build, score and rank route options for one trip."""
     truck = (
@@ -265,7 +265,7 @@ def _dedupe(values: Sequence[str]) -> list[str]:
     return list(seen.keys())
 
 
-def risk_slug(level: Optional[RiskLevel]) -> Optional[str]:
+def risk_slug(level: RiskLevel | None) -> str | None:
     return level.slug if level is not None else None
 
 
@@ -280,13 +280,13 @@ def sample_to_dict(sample: WeatherSample) -> dict:
     }
 
 
-def _round(value: Optional[float], digits: int) -> Optional[float]:
+def _round(value: float | None, digits: int) -> float | None:
     if value is None:
         return None
     return round(float(value), digits)
 
 
-def iso(moment: Optional[datetime]) -> Optional[str]:
+def iso(moment: datetime | None) -> str | None:
     if moment is None:
         return None
-    return moment.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")

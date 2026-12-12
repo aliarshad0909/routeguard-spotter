@@ -27,7 +27,7 @@ class RiskLevel(IntEnum):
         return _SLUGS[self]
 
     @classmethod
-    def from_slug(cls, slug: str) -> "RiskLevel":
+    def from_slug(cls, slug: str) -> RiskLevel:
         try:
             return _BY_SLUG[slug]
         except KeyError as exc:  # pragma: no cover - defensive

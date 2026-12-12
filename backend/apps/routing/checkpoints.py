@@ -10,13 +10,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Optional
 
 from common.geo import (
     Coordinate,
+    bearing_degrees,
     cumulative_distances,
     locate_distance,
-    bearing_degrees,
 )
 
 from .domain import ProviderRoute, elapsed_seconds_at_distance
@@ -178,9 +177,9 @@ def segment_lengths(checkpoints: list[Checkpoint], total_miles: float) -> list[f
 
 def checkpoint_at_time(
     checkpoints: list[Checkpoint], moment: datetime
-) -> Optional[Checkpoint]:
+) -> Checkpoint | None:
     """The last checkpoint the truck has reached at ``moment`` (UTC)."""
-    reached: Optional[Checkpoint] = None
+    reached: Checkpoint | None = None
     for checkpoint in checkpoints:
         if checkpoint.arrival_time_utc <= moment:
             reached = checkpoint

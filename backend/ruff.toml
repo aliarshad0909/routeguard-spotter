@@ -1,0 +1,27 @@
+# Lint configuration for the RouteGuard backend.
+line-length = 88
+target-version = "py313"
+exclude = [".venv", "staticfiles", "tests/fixtures"]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "C4",  # comprehensions
+]
+ignore = [
+    "E501",  # line length is handled by the formatter
+    "B008",  # function calls in defaults are fine for DRF fields
+    # Pairwise iteration - zip(xs, xs[1:]) - is deliberately over sequences of
+    # different lengths, so an explicit strict= would be wrong, not safer.
+    "B905",
+    # PEP 695 type parameters; the TypeVar form is clear and widely understood.
+    "UP047",
+]
+
+[lint.per-file-ignores]
+# Settings modules intentionally re-export via star imports.
+"config/settings/*.py" = ["F403", "F405"]

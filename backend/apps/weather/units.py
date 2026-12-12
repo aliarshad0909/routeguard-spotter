@@ -23,35 +23,33 @@ silently underneath the risk thresholds.
 """
 from __future__ import annotations
 
-from typing import Optional
-
 KM_PER_HOUR_TO_MPH = 0.621371192
 MM_TO_INCHES = 1.0 / 25.4
 CM_TO_INCHES = 1.0 / 2.54
 
 
-def kmh_to_mph(value: Optional[float]) -> Optional[float]:
+def kmh_to_mph(value: float | None) -> float | None:
     """Convert km/h to mph. ``None`` passes through as ``None``."""
     if value is None:
         return None
     return float(value) * KM_PER_HOUR_TO_MPH
 
 
-def mm_to_inches(value: Optional[float]) -> Optional[float]:
+def mm_to_inches(value: float | None) -> float | None:
     """Convert millimetres to inches (per hour, given hourly accumulation)."""
     if value is None:
         return None
     return float(value) * MM_TO_INCHES
 
 
-def cm_to_inches(value: Optional[float]) -> Optional[float]:
+def cm_to_inches(value: float | None) -> float | None:
     """Convert centimetres to inches (per hour, given hourly accumulation)."""
     if value is None:
         return None
     return float(value) * CM_TO_INCHES
 
 
-def celsius_to_fahrenheit(value: Optional[float]) -> Optional[float]:
+def celsius_to_fahrenheit(value: float | None) -> float | None:
     if value is None:
         return None
     return float(value) * 9.0 / 5.0 + 32.0

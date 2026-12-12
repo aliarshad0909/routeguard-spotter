@@ -17,8 +17,8 @@ the caller is told to delay the trip.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence
 
 from .levels import RiskLevel
 from .summary import RouteRiskSummary
@@ -45,7 +45,7 @@ class RouteCandidate:
 class Recommendation:
     """The outcome of ranking a set of routes."""
 
-    recommended_id: Optional[str]
+    recommended_id: str | None
     ranking: list[str]
     explanation: str
     all_routes_prohibited: bool

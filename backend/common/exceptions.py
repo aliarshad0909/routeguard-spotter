@@ -8,7 +8,7 @@ reaches the response body.
 from __future__ import annotations
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from rest_framework import status
 from rest_framework.response import Response
@@ -26,9 +26,9 @@ class RouteGuardError(Exception):
 
     def __init__(
         self,
-        message: Optional[str] = None,
+        message: str | None = None,
         *,
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         self.message = message or self.default_message
         self.details = details or {}
@@ -99,7 +99,7 @@ class GeocodingError(RouteGuardError):
     default_message = "That location could not be resolved to coordinates."
 
 
-def api_exception_handler(exc: Exception, context: dict) -> Optional[Response]:
+def api_exception_handler(exc: Exception, context: dict) -> Response | None:
     """DRF exception handler producing a consistent ``{"error": {...}}`` body."""
     if isinstance(exc, RouteGuardError):
         if exc.http_status >= 500:

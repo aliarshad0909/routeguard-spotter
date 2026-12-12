@@ -25,8 +25,8 @@ Measurements are never rounded before classification.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Optional, Sequence
 
 from .levels import RiskLevel
 
@@ -82,12 +82,12 @@ class WeatherSample:
     means the provider returned no value - it is never treated as calm.
     """
 
-    wind_mph: Optional[float] = None
-    rain_in_hr: Optional[float] = None
-    snow_in_hr: Optional[float] = None
-    temperature_f: Optional[float] = None
-    wind_direction_deg: Optional[float] = None
-    weather_code: Optional[int] = None
+    wind_mph: float | None = None
+    rain_in_hr: float | None = None
+    snow_in_hr: float | None = None
+    temperature_f: float | None = None
+    wind_direction_deg: float | None = None
+    weather_code: int | None = None
 
     @property
     def is_complete(self) -> bool:
@@ -107,7 +107,7 @@ class WeatherSample:
 class RiskAssessment:
     """Outcome of classifying a single checkpoint."""
 
-    level: Optional[RiskLevel]
+    level: RiskLevel | None
     explanation: str
     complete: bool
     contributors: tuple[str, ...] = ()
@@ -124,14 +124,14 @@ def _band_lookup(value: float, bands: Sequence[tuple[float, RiskLevel]]) -> Risk
     return RiskLevel.LOW
 
 
-def classify_wind_risk(wind_mph: Optional[float]) -> Optional[RiskLevel]:
+def classify_wind_risk(wind_mph: float | None) -> RiskLevel | None:
     """Classify wind speed in mph. Returns None when the reading is missing."""
     if wind_mph is None:
         return None
     return _band_lookup(float(wind_mph), WIND_MPH_BANDS)
 
 
-def classify_rain_risk(rain_in_hr: Optional[float]) -> Optional[RiskLevel]:
+def classify_rain_risk(rain_in_hr: float | None) -> RiskLevel | None:
     """Classify rainfall rate in inches/hour. None when missing."""
     if rain_in_hr is None:
         return None
@@ -141,7 +141,7 @@ def classify_rain_risk(rain_in_hr: Optional[float]) -> Optional[RiskLevel]:
     return _band_lookup(value, RAIN_IN_HR_BANDS)
 
 
-def classify_snow_risk(snow_in_hr: Optional[float]) -> Optional[RiskLevel]:
+def classify_snow_risk(snow_in_hr: float | None) -> RiskLevel | None:
     """Classify snowfall rate in inches/hour. None when missing."""
     if snow_in_hr is None:
         return None
@@ -151,7 +151,7 @@ def classify_snow_risk(snow_in_hr: Optional[float]) -> Optional[RiskLevel]:
     return _band_lookup(value, SNOW_IN_HR_BANDS)
 
 
-def apply_load_rules(wind_mph: Optional[float], load_lb: float) -> Optional[RiskLevel]:
+def apply_load_rules(wind_mph: float | None, load_lb: float) -> RiskLevel | None:
     """Load-sensitive wind escalations from the assessment.
 
     * wind >= 55 mph -> No Travel for any load

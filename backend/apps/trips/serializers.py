@@ -1,7 +1,7 @@
 """Request validation for the trip planning API."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from django.conf import settings
 from rest_framework import serializers
@@ -45,9 +45,9 @@ class PlanTripSerializer(serializers.Serializer):
     )
 
     def validate_departureTimeUtc(self, value: datetime) -> datetime:
-        moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-        moment = moment.astimezone(timezone.utc)
-        now = datetime.now(timezone.utc)
+        moment = value if value.tzinfo else value.replace(tzinfo=UTC)
+        moment = moment.astimezone(UTC)
+        now = datetime.now(UTC)
 
         if moment < now - timedelta(minutes=DEPARTURE_PAST_GRACE_MINUTES):
             raise serializers.ValidationError(
@@ -116,8 +116,8 @@ class CorridorWeatherSerializer(serializers.Serializer):
         return value
 
     def validate_referenceTimeUtc(self, value: datetime) -> datetime:
-        moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-        return moment.astimezone(timezone.utc)
+        moment = value if value.tzinfo else value.replace(tzinfo=UTC)
+        return moment.astimezone(UTC)
 
 
 class GeocodeQuerySerializer(serializers.Serializer):

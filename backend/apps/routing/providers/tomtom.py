@@ -11,8 +11,9 @@ environment and is never sent to the browser.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import Any, Iterable, Optional
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from typing import Any
 
 from common.caching import get_or_set, make_key
 from common.exceptions import (
@@ -53,7 +54,7 @@ class TomTomProvider:
         *,
         timeout_seconds: float = 12.0,
         max_retries: int = 2,
-        client: Optional[ProviderClient] = None,
+        client: ProviderClient | None = None,
     ) -> None:
         if not api_key:
             raise ProviderNotConfiguredError()
@@ -175,8 +176,8 @@ def _url_segment(value: str) -> str:
 
 def _format_depart_at(moment: datetime) -> str:
     """TomTom expects an ISO-8601 instant with an explicit offset."""
-    aware = moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
-    return aware.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    aware = moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+    return aware.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _serialise_geocode(item: dict[str, Any]) -> dict[str, Any]:
@@ -192,7 +193,7 @@ def _serialise_geocode(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _parse_route(raw: dict[str, Any]) -> Optional[ProviderRoute]:
+def _parse_route(raw: dict[str, Any]) -> ProviderRoute | None:
     summary = raw.get("summary") or {}
     legs_raw = raw.get("legs") or []
 

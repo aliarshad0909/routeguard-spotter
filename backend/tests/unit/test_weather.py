@@ -1,7 +1,7 @@
 """Weather unit conversion, series parsing, arrival-time lookup and corridor grids."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -93,7 +93,7 @@ SAMPLE_DOCUMENT = {
 
 class TestSeriesParsing:
     def test_values_are_normalized_to_us_customary(self):
-        series = _parse_series(SAMPLE_DOCUMENT, datetime.now(timezone.utc))
+        series = _parse_series(SAMPLE_DOCUMENT, datetime.now(UTC))
         assert len(series.hours) == 3
         assert series.hours[0].wind_mph == pytest.approx(10.0, abs=1e-3)
         assert series.hours[1].wind_mph == pytest.approx(35.0, abs=1e-3)
@@ -101,17 +101,17 @@ class TestSeriesParsing:
         assert series.hours[0].temperature_f == pytest.approx(68.0)
 
     def test_missing_values_stay_none(self):
-        series = _parse_series(SAMPLE_DOCUMENT, datetime.now(timezone.utc))
+        series = _parse_series(SAMPLE_DOCUMENT, datetime.now(UTC))
         assert series.hours[2].wind_mph is None
 
     def test_timestamps_are_timezone_aware_utc(self):
-        series = _parse_series(SAMPLE_DOCUMENT, datetime.now(timezone.utc))
+        series = _parse_series(SAMPLE_DOCUMENT, datetime.now(UTC))
         assert series.hours[0].time_utc == datetime(
-            2026, 6, 1, 10, 0, tzinfo=timezone.utc
+            2026, 6, 1, 10, 0, tzinfo=UTC
         )
 
     def test_freshness_is_recorded(self):
-        stamp = datetime(2026, 6, 1, 9, 30, tzinfo=timezone.utc)
+        stamp = datetime(2026, 6, 1, 9, 30, tzinfo=UTC)
         series = _parse_series(SAMPLE_DOCUMENT, stamp)
         assert series.retrieved_at_utc == stamp
 
@@ -128,7 +128,7 @@ class TestSeriesParsing:
                 "weather_code": [],
             },
         }
-        series = _parse_series(document, datetime.now(timezone.utc))
+        series = _parse_series(document, datetime.now(UTC))
         assert series.hours[0].wind_mph == pytest.approx(10.0, abs=1e-3)
         assert series.hours[1].wind_mph is None
 
@@ -157,7 +157,7 @@ class TestArrivalTimeLookup:
     """The assessment's central requirement: weather at the *arrival* hour."""
 
     def test_departure_hour_is_not_used_for_a_later_checkpoint(self):
-        start = datetime(2026, 6, 1, 8, 0, tzinfo=timezone.utc)
+        start = datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
         # Calm at 08:00, gale at 11:00.
         series = build_series(start, [5.0, 5.0, 5.0, 48.0, 5.0])
         point = (-90.0, 40.0)
@@ -176,7 +176,7 @@ class TestArrivalTimeLookup:
         )
 
     def test_a_timestamp_resolves_to_the_hour_it_falls_inside(self):
-        start = datetime(2026, 6, 1, 8, 0, tzinfo=timezone.utc)
+        start = datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
         series = build_series(start, [5.0, 40.0, 5.0])
         point = (-90.0, 40.0)
         mapping = {grid_key(point): series}
@@ -188,7 +188,7 @@ class TestArrivalTimeLookup:
         assert weather.sample.wind_mph == pytest.approx(40.0)
 
     def test_non_utc_arrival_times_are_converted_before_lookup(self):
-        start = datetime(2026, 6, 1, 8, 0, tzinfo=timezone.utc)
+        start = datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
         series = build_series(start, [5.0, 5.0, 5.0, 42.0])
         point = (-90.0, 40.0)
         mapping = {grid_key(point): series}
@@ -199,7 +199,7 @@ class TestArrivalTimeLookup:
         assert weather.sample.wind_mph == pytest.approx(42.0)
 
     def test_arrival_outside_the_series_is_missing_not_calm(self):
-        start = datetime(2026, 6, 1, 8, 0, tzinfo=timezone.utc)
+        start = datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
         series = build_series(start, [5.0, 5.0])
         point = (-90.0, 40.0)
         mapping = {grid_key(point): series}
@@ -209,7 +209,7 @@ class TestArrivalTimeLookup:
         assert calculate_checkpoint_risk(weather.sample, 20_000).level is None
 
     def test_unknown_coordinate_is_missing_not_calm(self):
-        weather = sample_at_arrival({}, (-90.0, 40.0), datetime.now(timezone.utc))
+        weather = sample_at_arrival({}, (-90.0, 40.0), datetime.now(UTC))
         assert weather.covered is False
         assert weather.sample.is_complete is False
 
@@ -248,10 +248,10 @@ class TestCorridorGrid:
 
 class TestCorridorHours:
     def test_axis_covers_zero_to_forty_eight_hours_inclusive(self):
-        reference = datetime(2026, 6, 1, 8, 30, tzinfo=timezone.utc)
+        reference = datetime(2026, 6, 1, 8, 30, tzinfo=UTC)
         axis = corridor_hours(reference, 48)
         assert len(axis) == 49
-        assert axis[0] == datetime(2026, 6, 1, 8, 0, tzinfo=timezone.utc)
+        assert axis[0] == datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
         assert axis[-1] == axis[0] + timedelta(hours=48)
         assert all(
             later - earlier == timedelta(hours=1)

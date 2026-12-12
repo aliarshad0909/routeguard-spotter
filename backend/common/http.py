@@ -9,7 +9,8 @@ from __future__ import annotations
 import logging
 import random
 import time
-from typing import Any, Callable, Mapping, Optional
+from collections.abc import Callable, Mapping
+from typing import Any
 
 import httpx
 
@@ -41,7 +42,7 @@ class ProviderClient:
         error_class: type[RouteGuardError],
         timeout_seconds: float = 12.0,
         max_retries: int = 2,
-        client_factory: Optional[Callable[[], httpx.Client]] = None,
+        client_factory: Callable[[], httpx.Client] | None = None,
     ) -> None:
         self.name = name
         self.error_class = error_class
@@ -62,7 +63,7 @@ class ProviderClient:
         self,
         url: str,
         *,
-        params: Optional[Mapping[str, Any]] = None,
+        params: Mapping[str, Any] | None = None,
         context: str = "",
     ) -> dict[str, Any]:
         """GET a JSON document, retrying transient failures.
@@ -72,7 +73,7 @@ class ProviderClient:
         are logged but never returned to the API caller verbatim.
         """
         attempt = 0
-        last_error: Optional[str] = None
+        last_error: str | None = None
         rate_limited = False
 
         while attempt <= self.max_retries:

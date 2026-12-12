@@ -7,7 +7,7 @@ compatibility.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from rest_framework.test import APIClient
@@ -268,7 +268,7 @@ class TestValidation:
         self, client, mock_weather, chicago_indianapolis
     ):
         mock_weather()
-        past = datetime.now(timezone.utc) - timedelta(days=1)
+        past = datetime.now(UTC) - timedelta(days=1)
         chicago_indianapolis["departureTimeUtc"] = past.isoformat().replace(
             "+00:00", "Z"
         )
@@ -282,7 +282,7 @@ class TestValidation:
         self, client, mock_weather, chicago_indianapolis
     ):
         mock_weather()
-        far = datetime.now(timezone.utc) + timedelta(days=30)
+        far = datetime.now(UTC) + timedelta(days=30)
         chicago_indianapolis["departureTimeUtc"] = far.isoformat().replace(
             "+00:00", "Z"
         )

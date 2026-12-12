@@ -12,9 +12,9 @@ not be conflated:
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Sequence
+from datetime import UTC, datetime, timedelta
 
 from apps.risk.engine import WeatherSample
 from common.geo import (
@@ -38,8 +38,8 @@ class CheckpointWeather:
 
     sample: WeatherSample
     covered: bool
-    forecast_time_utc: Optional[datetime]
-    retrieved_at_utc: Optional[datetime]
+    forecast_time_utc: datetime | None
+    retrieved_at_utc: datetime | None
 
 
 def sample_at_arrival(
@@ -141,7 +141,7 @@ def _offset_perpendicular(
 
 def corridor_hours(reference_utc: datetime, hours: int = CORRIDOR_HOURS) -> list[datetime]:
     """Hourly timestamps from the reference hour to ``hours`` ahead, inclusive."""
-    base = reference_utc.astimezone(timezone.utc).replace(
+    base = reference_utc.astimezone(UTC).replace(
         minute=0, second=0, microsecond=0
     )
     return [base + timedelta(hours=offset) for offset in range(hours + 1)]

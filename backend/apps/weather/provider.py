@@ -17,10 +17,10 @@ Performance measures implemented here:
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
-from typing import Iterable, Optional, Sequence
+from datetime import UTC, datetime, timedelta
 
 from common.caching import get_or_set, make_key
 from common.exceptions import WeatherProviderError
@@ -53,12 +53,12 @@ class HourlyForecast:
     """One hour of normalized weather at one location (US customary units)."""
 
     time_utc: datetime
-    wind_mph: Optional[float]
-    wind_direction_deg: Optional[float]
-    rain_in_hr: Optional[float]
-    snow_in_hr: Optional[float]
-    temperature_f: Optional[float]
-    weather_code: Optional[int]
+    wind_mph: float | None
+    wind_direction_deg: float | None
+    rain_in_hr: float | None
+    snow_in_hr: float | None
+    temperature_f: float | None
+    weather_code: int | None
 
 
 @dataclass
@@ -68,9 +68,9 @@ class ForecastSeries:
     latitude: float
     longitude: float
     hours: list[HourlyForecast] = field(default_factory=list)
-    retrieved_at_utc: Optional[datetime] = None
+    retrieved_at_utc: datetime | None = None
 
-    def at(self, moment: datetime) -> Optional[HourlyForecast]:
+    def at(self, moment: datetime) -> HourlyForecast | None:
         """The forecast hour containing ``moment``.
 
         Precipitation values are accumulations over the preceding hour, so the
@@ -80,7 +80,7 @@ class ForecastSeries:
         """
         if not self.hours:
             return None
-        target = moment.astimezone(timezone.utc).replace(
+        target = moment.astimezone(UTC).replace(
             minute=0, second=0, microsecond=0
         )
         index = int((target - self.hours[0].time_utc).total_seconds() // 3600)
@@ -89,7 +89,7 @@ class ForecastSeries:
         return self.hours[index]
 
     @property
-    def covers(self) -> tuple[Optional[datetime], Optional[datetime]]:
+    def covers(self) -> tuple[datetime | None, datetime | None]:
         if not self.hours:
             return (None, None)
         return (self.hours[0].time_utc, self.hours[-1].time_utc)
@@ -108,7 +108,7 @@ class OpenMeteoProvider:
         batch_size: int = 50,
         max_concurrency: int = 4,
         cache_ttl_seconds: int = 900,
-        client: Optional[ProviderClient] = None,
+        client: ProviderClient | None = None,
     ) -> None:
         self.batch_size = max(1, batch_size)
         self.max_concurrency = max(1, max_concurrency)
@@ -200,7 +200,7 @@ class OpenMeteoProvider:
                 len(points),
             )
 
-        retrieved_at = datetime.now(timezone.utc)
+        retrieved_at = datetime.now(UTC)
         output: dict[Coordinate, ForecastSeries] = {}
         for point, document in zip(points, documents):
             series = _parse_series(document, retrieved_at)
@@ -229,8 +229,8 @@ def _unique_grid_points(coordinates: Iterable[Coordinate]) -> list[Coordinate]:
 
 def _date_window(start_utc: datetime, end_utc: datetime) -> tuple[str, str]:
     """Whole-day window covering the trip, with a day of slack at each end."""
-    start = (start_utc.astimezone(timezone.utc) - timedelta(hours=1)).date()
-    end = (end_utc.astimezone(timezone.utc) + timedelta(hours=1)).date()
+    start = (start_utc.astimezone(UTC) - timedelta(hours=1)).date()
+    end = (end_utc.astimezone(UTC) + timedelta(hours=1)).date()
     return (start.isoformat(), end.isoformat())
 
 
@@ -243,7 +243,7 @@ def _series_cache_key(point: Coordinate, start_date: str, end_date: str) -> str:
 
 def _cached_series(
     point: Coordinate, start_date: str, end_date: str
-) -> Optional[ForecastSeries]:
+) -> ForecastSeries | None:
     from django.core.cache import cache
 
     return cache.get(_series_cache_key(point, start_date, end_date))
@@ -316,7 +316,7 @@ def _parse_series(document: dict, retrieved_at: datetime) -> ForecastSeries:
     )
 
 
-def _parse_timestamp(value) -> Optional[datetime]:
+def _parse_timestamp(value) -> datetime | None:
     if not value:
         return None
     try:
@@ -324,11 +324,11 @@ def _parse_timestamp(value) -> Optional[datetime]:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
-def _as_float(value) -> Optional[float]:
+def _as_float(value) -> float | None:
     if value is None:
         return None
     try:
@@ -337,7 +337,7 @@ def _as_float(value) -> Optional[float]:
         return None
 
 
-def _as_int(value) -> Optional[int]:
+def _as_int(value) -> int | None:
     if value is None:
         return None
     try:

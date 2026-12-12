@@ -120,7 +120,7 @@ def candidate(
     coverage=1.0,
     label=None,
 ):
-    miles = {level: 0.0 for level in RiskLevel}
+    miles = dict.fromkeys(RiskLevel, 0.0)
     miles[RiskLevel.SEVERE] = severe
     miles[RiskLevel.HIGH] = high
     miles[RiskLevel.NO_TRAVEL] = no_travel

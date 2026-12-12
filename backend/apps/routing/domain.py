@@ -5,9 +5,9 @@ these structures, which is what keeps the provider swappable.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Optional, Sequence
 
 from common.geo import Coordinate, cumulative_distances
 
@@ -185,7 +185,7 @@ def describe_route_label(route: ProviderRoute, fallback: str) -> str:
     return route.name or fallback
 
 
-def coordinate_or_none(value: Optional[Sequence[float]]) -> Optional[Coordinate]:
+def coordinate_or_none(value: Sequence[float] | None) -> Coordinate | None:
     if value is None or len(value) < 2:
         return None
     return (float(value[0]), float(value[1]))

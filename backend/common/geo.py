@@ -10,8 +10,8 @@ can be reused by checkpoint generation, corridor sampling, route summaries and
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Optional, Sequence
 
 EARTH_RADIUS_MILES = 3958.7613
 Coordinate = tuple[float, float]
@@ -236,7 +236,7 @@ def round_coordinate(point: Coordinate, precision: int = 4) -> Coordinate:
 
 def nearest_index(
     points: Sequence[Coordinate], target: Coordinate
-) -> Optional[int]:
+) -> int | None:
     """Index of the point closest to ``target``; ``None`` for an empty input."""
     if not points:
         return None

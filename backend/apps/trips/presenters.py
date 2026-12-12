@@ -6,8 +6,6 @@ camelCase contract.
 """
 from __future__ import annotations
 
-from typing import Optional
-
 from apps.risk.levels import RiskLevel
 from apps.risk.summary import RouteRiskSummary
 
@@ -116,5 +114,5 @@ def _present_summary(summary: RouteRiskSummary) -> dict:
     }
 
 
-def _risk_slug(level: Optional[RiskLevel]) -> Optional[str]:
+def _risk_slug(level: RiskLevel | None) -> str | None:
     return level.slug if level is not None else None

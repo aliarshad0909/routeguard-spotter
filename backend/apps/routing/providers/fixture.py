@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from common.exceptions import GeocodingError, NoRouteAvailableError
 from common.geo import haversine_miles
@@ -35,7 +35,7 @@ class FixtureRoutingProvider:
     name = "fixture"
     is_live = False
 
-    def __init__(self, fixture_root: Optional[Path] = None) -> None:
+    def __init__(self, fixture_root: Path | None = None) -> None:
         self.fixture_root = Path(fixture_root or FIXTURE_ROOT)
 
     # --- Geocoding ---------------------------------------------------------
@@ -112,13 +112,13 @@ class FixtureRoutingProvider:
     # --- Internals ---------------------------------------------------------
     def _match_corridor(
         self, corridors: list[dict[str, Any]], request: RouteRequest
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Pick the corridor whose endpoints are nearest the request.
 
         A generous 60-mile tolerance means a fixture recorded between city
         centres still matches a nearby suburb during development.
         """
-        best: Optional[dict[str, Any]] = None
+        best: dict[str, Any] | None = None
         best_distance = float("inf")
         for corridor in corridors:
             origin = tuple(corridor["origin"]["coordinate"])

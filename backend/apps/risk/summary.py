@@ -18,8 +18,8 @@ never be presented as Low risk.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence
 
 from .levels import RiskLevel
 
@@ -29,7 +29,7 @@ class CheckpointRisk:
     """Minimal view of a scored checkpoint needed for aggregation."""
 
     distance_miles: float
-    level: Optional[RiskLevel]
+    level: RiskLevel | None
     covered: bool
 
 
@@ -40,8 +40,8 @@ class RouteRiskSummary:
     total_miles: float
     miles_by_level: dict[RiskLevel, float]
     unknown_miles: float
-    average_risk: Optional[float]
-    max_risk: Optional[RiskLevel]
+    average_risk: float | None
+    max_risk: RiskLevel | None
     weather_coverage: float
     travel_allowed: bool
     has_complete_weather: bool
@@ -68,8 +68,8 @@ class RouteRiskSummary:
 
 
 def segment_risk(
-    earlier: Optional[RiskLevel], later: Optional[RiskLevel]
-) -> Optional[RiskLevel]:
+    earlier: RiskLevel | None, later: RiskLevel | None
+) -> RiskLevel | None:
     """Higher of two adjacent checkpoint risks; ``None`` only if both unknown."""
     known = [level for level in (earlier, later) if level is not None]
     if not known:
@@ -88,7 +88,7 @@ def calculate_route_risk(
     ``total_miles``; :func:`apps.routing.checkpoints.segment_lengths` guarantees
     both.
     """
-    miles_by_level: dict[RiskLevel, float] = {level: 0.0 for level in RiskLevel}
+    miles_by_level: dict[RiskLevel, float] = dict.fromkeys(RiskLevel, 0.0)
     unknown_miles = 0.0
     weighted_sum = 0.0
     weighted_miles = 0.0

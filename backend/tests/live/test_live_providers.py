@@ -14,7 +14,7 @@ environment.
 from __future__ import annotations
 
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -40,7 +40,7 @@ JOURNEYS = [
 class TestOpenMeteoLive:
     def test_hourly_forecast_is_returned_and_normalized(self):
         provider = OpenMeteoProvider(max_retries=1)
-        start = datetime.now(timezone.utc)
+        start = datetime.now(UTC)
         end = start + timedelta(hours=24)
         point = (-87.6298, 41.8781)
 
@@ -57,7 +57,7 @@ class TestOpenMeteoLive:
 
     def test_batched_request_returns_one_series_per_point(self):
         provider = OpenMeteoProvider(max_retries=1, batch_size=50)
-        start = datetime.now(timezone.utc)
+        start = datetime.now(UTC)
         points = [(-87.63 + index * 0.4, 41.88 - index * 0.2) for index in range(8)]
         series = provider.fetch_series(points, start, start + timedelta(hours=12))
         assert len(series) == len(points)
@@ -84,7 +84,7 @@ class TestTomTomLive:
             RouteRequest(
                 origin=origin,
                 destination=destination,
-                departure_time_utc=datetime.now(timezone.utc) + timedelta(hours=2),
+                departure_time_utc=datetime.now(UTC) + timedelta(hours=2),
                 truck=TruckProfile(cargo_weight_lb=42_000),
                 max_alternatives=2,
             )

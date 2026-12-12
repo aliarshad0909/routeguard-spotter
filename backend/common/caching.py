@@ -10,7 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
-from typing import Any, Callable, Optional, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 from django.core.cache import cache
 
@@ -37,7 +38,7 @@ def _lock_for(key: str) -> threading.Lock:
 
 
 def get_or_set(
-    key: str, producer: Callable[[], T], timeout_seconds: Optional[int] = None
+    key: str, producer: Callable[[], T], timeout_seconds: int | None = None
 ) -> T:
     """Return a cached value, computing it at most once across threads.
 

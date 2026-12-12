@@ -10,7 +10,6 @@ without re-fetching anything.
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 from django.conf import settings
 from rest_framework.request import Request
@@ -59,11 +58,11 @@ class CorridorWeatherView(APIView):
             hours=hours,
         )
 
-        wind: list[list[Optional[float]]] = []
-        rain: list[list[Optional[float]]] = []
-        snow: list[list[Optional[float]]] = []
-        temperature: list[list[Optional[float]]] = []
-        risk: list[list[Optional[int]]] = []
+        wind: list[list[float | None]] = []
+        rain: list[list[float | None]] = []
+        snow: list[list[float | None]] = []
+        temperature: list[list[float | None]] = []
+        risk: list[list[int | None]] = []
 
         covered_cells = 0
         total_cells = 0
@@ -76,11 +75,11 @@ class CorridorWeatherView(APIView):
                     retrieved_at or series.retrieved_at_utc, series.retrieved_at_utc
                 )
 
-            point_wind: list[Optional[float]] = []
-            point_rain: list[Optional[float]] = []
-            point_snow: list[Optional[float]] = []
-            point_temperature: list[Optional[float]] = []
-            point_risk: list[Optional[int]] = []
+            point_wind: list[float | None] = []
+            point_rain: list[float | None] = []
+            point_snow: list[float | None] = []
+            point_temperature: list[float | None] = []
+            point_risk: list[int | None] = []
 
             for moment in axis:
                 total_cells += 1
@@ -144,7 +143,7 @@ class CorridorWeatherView(APIView):
         )
 
 
-def _round(value: Optional[float], digits: int) -> Optional[float]:
+def _round(value: float | None, digits: int) -> float | None:
     if value is None:
         return None
     return round(float(value), digits)

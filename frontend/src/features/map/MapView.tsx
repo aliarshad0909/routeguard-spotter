@@ -100,7 +100,10 @@ export function MapView({
     selectCheckpoint,
   } = useTrip();
 
-  const routes = plan?.routes ?? [];
+  // Memoized because `plan?.routes ?? []` would be a fresh array on every
+  // render, re-running the source-update effect and rebuilding `fitRoutes` -
+  // meaning every unrelated state change would push GeoJSON into the map again.
+  const routes = useMemo(() => plan?.routes ?? [], [plan]);
 
   // --- Layer installation -------------------------------------------------
   useEffect(() => {

@@ -7,8 +7,8 @@ API compatibility.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from typing import Callable, Iterator
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -42,7 +42,7 @@ def fixture_routing(settings) -> None:
 @pytest.fixture
 def departure() -> datetime:
     """A departure time comfortably inside the forecast horizon."""
-    return (datetime.now(timezone.utc) + timedelta(hours=4)).replace(
+    return (datetime.now(UTC) + timedelta(hours=4)).replace(
         minute=0, second=0, microsecond=0
     )
 
@@ -83,10 +83,10 @@ def mock_weather() -> Iterator[Callable[..., respx.MockRouter]]:
             latitudes = [float(v) for v in params["latitude"].split(",")]
             longitudes = [float(v) for v in params["longitude"].split(",")]
             start = datetime.fromisoformat(params["start_date"]).replace(
-                tzinfo=timezone.utc
+                tzinfo=UTC
             )
             end = datetime.fromisoformat(params["end_date"]).replace(
-                tzinfo=timezone.utc
+                tzinfo=UTC
             )
             hours = int((end - start).total_seconds() // 3600) + 24
 

@@ -1,20 +1,20 @@
 """Checkpoint sampling, spacing, ETAs and partial final segments."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from apps.routing.checkpoints import (
+    checkpoint_at_time,
     effective_interval,
     generate_checkpoints,
     segment_lengths,
-    checkpoint_at_time,
 )
 from apps.routing.domain import ProviderRoute, RouteLeg, elapsed_seconds_at_distance
 from common.geo import cumulative_distances, haversine_miles
 
-DEPARTURE = datetime(2026, 6, 1, 13, 0, tzinfo=timezone.utc)
+DEPARTURE = datetime(2026, 6, 1, 13, 0, tzinfo=UTC)
 
 
 def straight_route(
