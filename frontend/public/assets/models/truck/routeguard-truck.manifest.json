@@ -1,0 +1,268 @@
+{
+  "asset": "routeguard-truck",
+  "glb": "routeguard-truck.glb",
+  "source": "src/routeguard-truck.sculta",
+  "generator": "Sculta 0.4.6 (sculta-3d WASM, MCP + CLI)",
+  "units": "metres",
+  "coordinate_frames": {
+    "glb": "glTF Y-up. +X = direction of travel, +Y = up, -Z = driver (left) side. Ground at y = 0.",
+    "sculta_source": "Z-up. +X forward, +Y driver side. gltf.x = x, gltf.y = z, gltf.z = -y."
+  },
+  "dimensions_m": {
+    "overall_length": 23.2,
+    "overall_height": 4.11,
+    "trailer_body_width": 2.59,
+    "width_incl_mirrors": 3.2,
+    "trailer_length": 16.15,
+    "tractor_wheelbase": 6.65,
+    "fifth_wheel_height": 1.25,
+    "cab_to_trailer_gap": 0.74
+  },
+  "groups": {
+    "tractor": [
+      "tractor/body",
+      "tractor/lights",
+      "tractor/chassis"
+    ],
+    "trailer": [
+      "trailer/body",
+      "trailer/branding",
+      "trailer/rear",
+      "trailer/chassis"
+    ],
+    "wheels": [
+      "wheels/tractor",
+      "wheels/trailer"
+    ],
+    "shadow": [
+      "shadow"
+    ]
+  },
+  "wheels": {
+    "count": 10,
+    "assemblies": [
+      {
+        "assembly": "wheel_steer_L",
+        "nodes": [
+          "wheel_steer_L_tire",
+          "wheel_steer_L_rim"
+        ],
+        "group": "wheels/tractor",
+        "hub_glb": [
+          7.3,
+          0.52,
+          -1.02
+        ],
+        "radius_m": 0.52,
+        "type": "single 295/75R22.5-class",
+        "side": "driver (left)"
+      },
+      {
+        "assembly": "wheel_steer_R",
+        "nodes": [
+          "wheel_steer_R_tire",
+          "wheel_steer_R_rim"
+        ],
+        "group": "wheels/tractor",
+        "hub_glb": [
+          7.3,
+          0.52,
+          1.02
+        ],
+        "radius_m": 0.52,
+        "type": "single 295/75R22.5-class",
+        "side": "passenger (right)"
+      },
+      {
+        "assembly": "wheel_drive1_L",
+        "nodes": [
+          "wheel_drive1_L_tire",
+          "wheel_drive1_L_rim"
+        ],
+        "group": "wheels/tractor",
+        "hub_glb": [
+          1.3,
+          0.52,
+          -0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "driver (left)"
+      },
+      {
+        "assembly": "wheel_drive1_R",
+        "nodes": [
+          "wheel_drive1_R_tire",
+          "wheel_drive1_R_rim"
+        ],
+        "group": "wheels/tractor",
+        "hub_glb": [
+          1.3,
+          0.52,
+          0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "passenger (right)"
+      },
+      {
+        "assembly": "wheel_drive2_L",
+        "nodes": [
+          "wheel_drive2_L_tire",
+          "wheel_drive2_L_rim"
+        ],
+        "group": "wheels/tractor",
+        "hub_glb": [
+          0.0,
+          0.52,
+          -0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "driver (left)"
+      },
+      {
+        "assembly": "wheel_drive2_R",
+        "nodes": [
+          "wheel_drive2_R_tire",
+          "wheel_drive2_R_rim"
+        ],
+        "group": "wheels/tractor",
+        "hub_glb": [
+          0.0,
+          0.52,
+          0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "passenger (right)"
+      },
+      {
+        "assembly": "wheel_trailer1_L",
+        "nodes": [
+          "wheel_trailer1_L_tire",
+          "wheel_trailer1_L_rim"
+        ],
+        "group": "wheels/trailer",
+        "hub_glb": [
+          -12.32,
+          0.52,
+          -0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "driver (left)"
+      },
+      {
+        "assembly": "wheel_trailer1_R",
+        "nodes": [
+          "wheel_trailer1_R_tire",
+          "wheel_trailer1_R_rim"
+        ],
+        "group": "wheels/trailer",
+        "hub_glb": [
+          -12.32,
+          0.52,
+          0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "passenger (right)"
+      },
+      {
+        "assembly": "wheel_trailer2_L",
+        "nodes": [
+          "wheel_trailer2_L_tire",
+          "wheel_trailer2_L_rim"
+        ],
+        "group": "wheels/trailer",
+        "hub_glb": [
+          -13.54,
+          0.52,
+          -0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "driver (left)"
+      },
+      {
+        "assembly": "wheel_trailer2_R",
+        "nodes": [
+          "wheel_trailer2_R_tire",
+          "wheel_trailer2_R_rim"
+        ],
+        "group": "wheels/trailer",
+        "hub_glb": [
+          -13.54,
+          0.52,
+          0.95
+        ],
+        "radius_m": 0.52,
+        "type": "dual",
+        "side": "passenger (right)"
+      }
+    ],
+    "rotation": {
+      "pivot": "Each *_tire and *_rim node's origin is its hub centre; local Z is the axle.",
+      "rolling_forward": "Rotate both nodes of an assembly by angle = -distance / 0.52 rad about the WORLD Z axis (rotateOnWorldAxis(new Vector3(0,0,1), angle)). Same sign for left and right: the right-side nodes are pre-rotated 180 deg about Y, so don't use local Z for them.",
+      "tip": "Re-parent each *_rim under its *_tire at load time to animate one node per wheel."
+    }
+  },
+  "shadow": {
+    "geometry": {
+      "group": "shadow",
+      "note": "6 concentric non-overlapping alpha rings + 20 tire contact patches on one plane (y -0.0005..0). No overlap, so no transparency sorting issues. If your scene has an opaque ground at y=0, lift the 'shadow' group by +0.002 m. Set depthWrite=false on its materials."
+    },
+    "texture": {
+      "file": "routeguard-truck-shadow.png",
+      "size_px": [
+        2800,
+        600
+      ],
+      "size_m": [
+        28.0,
+        6.0
+      ],
+      "px_per_m": 100,
+      "plane_center_glb": [
+        -2.855,
+        0.002,
+        0.0
+      ],
+      "three_js": "new Mesh(new PlaneGeometry(28,6).rotateX(-Math.PI/2), new MeshBasicMaterial({map:tex, transparent:true, depthWrite:false})); mesh.position.set(-2.855,0.002,0); hide the 'shadow' group.",
+      "orientation": "Image left = rear of trailer (-X), right = front bumper (+X); image top row = driver side (-Z).",
+      "note": "Recommended for realism: a true blurred gradient. The geometry shadow is a stepped approximation that needs no texture."
+    }
+  },
+  "branding": {
+    "nodes": [
+      "brand_wordmark_left",
+      "brand_wordmark_right"
+    ],
+    "text": "ROUTEGUARD",
+    "height_m": 0.5,
+    "width_m": 4.21,
+    "centre_glb": [
+      -6.365,
+      3.1,
+      "\u00b11.301"
+    ],
+    "note": "Generic sans text set by Sculta's text3d, not a logo file. Swap in the real wordmark if one exists."
+  },
+  "emissive_parts": {
+    "headlight": "headlight x2",
+    "marker_amber": "roof_marker x5",
+    "lamp_red": "tail_light x2, rear_id_light x3"
+  },
+  "intentional_contacts": [
+    "Parts mounted into cab_body: bumper, grille, headlights, mirrors, roof markers, side fairings, windshield, side windows (each seated 1-15 mm)",
+    "grille_bar x3 seated in grille"
+  ],
+  "lint_summary": {
+    "errors": 0,
+    "non_manifold": 0,
+    "boundary_edges": 0,
+    "part_intersection_intentional": 19,
+    "thin_or_long_by_nature": 36
+  }
+}
